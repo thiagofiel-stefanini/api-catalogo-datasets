@@ -84,7 +84,11 @@ def listar_datasets(camada: str | None = None) -> list[DatasetSaida]:
     """Lista todos os datasets cadastrados ou filtra os dados pela camada."""
     if camada is None:
         return datasets
-    return [dataset for dataset in datasets if dataset.camada == camada]
+    return [
+        dataset
+        for dataset in datasets
+        if dataset.camada.casefold() == camada.casefold()
+    ]
 
 
 @app.get("/datasets/{dataset_id}")

@@ -124,11 +124,15 @@ def test_remover_dataset_inexistente_retorna_404() -> None:
 
 
 def test_listar_datasets_filtra_por_camada() -> None:
-    """GET /datasets?camada=ouro deve retornar somente datasets da camada ouro."""
-    resposta = cliente.get("/datasets?camada=ouro")
-    assert resposta.status_code == 200
+    """O filtro por camada não deve diferenciar maiúsculas de minúsculas."""
+    resposta_minuscula = cliente.get("/datasets?camada=ouro")
+    resposta_maiuscula = cliente.get("/datasets?camada=Ouro")
 
-    itens = resposta.json()
+    assert resposta_minuscula.status_code == 200
+    assert resposta_maiuscula.status_code == 200
+    assert resposta_maiuscula.json() == resposta_minuscula.json()
+
+    itens = resposta_minuscula.json()
     assert len(itens) > 0
     assert any(item["nome"] == "indicadores_financeiros" for item in itens)
     assert all(item["camada"] == "ouro" for item in itens)
