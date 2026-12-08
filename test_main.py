@@ -121,3 +121,14 @@ def test_remover_dataset_inexistente_retorna_404() -> None:
     """DELETE /datasets/{id} com um id inexistente deve responder 404."""
     resposta = cliente.delete("/datasets/999")
     assert resposta.status_code == 404
+
+
+def test_listar_datasets_filtra_por_camada() -> None:
+    """GET /datasets?camada=ouro deve retornar somente datasets da camada ouro."""
+    resposta = cliente.get("/datasets?camada=ouro")
+    assert resposta.status_code == 200
+
+    itens = resposta.json()
+    assert len(itens) > 0
+    assert any(item["nome"] == "indicadores_financeiros" for item in itens)
+    assert all(item["camada"] == "ouro" for item in itens)
