@@ -189,6 +189,7 @@ O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcada
 ### Não lançado
 
 - Adiciona o filtro de datasets por camada: `GET /datasets?camada=ouro`
+- Adiciona a rota de resumo do catálogo: `GET /resumo`
 
 ### 1.0.1
 
