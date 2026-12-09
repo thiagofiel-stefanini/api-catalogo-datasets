@@ -1,6 +1,9 @@
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
 
+from collections import Counter
+
+
 
 class DatasetEntrada(BaseModel):
     """Dados que o cliente envia para cadastrar ou editar um dataset."""
@@ -17,6 +20,12 @@ class DatasetSaida(DatasetEntrada):
     """Dados que a API devolve: os mesmos campos de entrada, mais o id gerado pelo servidor."""
 
     id: int
+
+class ResumoCatalogo(BaseModel):
+    """Resumo da quantidade de datasets por camada e formato."""
+    total: int
+    por_camada: dict[str, int]
+    por_formato: dict[str, int]
 
 
 datasets: list[DatasetSaida] = [
@@ -125,3 +134,16 @@ def remover_dataset(dataset_id: int):
     """Remove um dataset do catálogo."""
     indice = localizar_indice_ou_404(dataset_id)
     datasets.pop(indice)
+
+
+@app.get("/resumo")
+def resumir_catalogo() -> ResumoCatalogo:
+    """Retorna o total de datasets e a contagem por camada e formato."""
+    contagem_camadas = Counter(dataset.camada for dataset in datasets)
+    contagem_formatos = Counter(dataset.formato for dataset in datasets)
+
+    return ResumoCatalogo(
+        total=len(datasets),
+        por_camada=dict(contagem_camadas),
+        por_formato=dict(contagem_formatos),
+    )
