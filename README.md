@@ -186,6 +186,10 @@ O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcada
 
 ## Changelog
 
+### Não lançado
+
+- Adiciona o filtro de datasets por camada: `GET /datasets?camada=ouro`
+
 ### 1.0.1
 
 - Corrige o `POST /datasets`: passa a responder `409 Conflict` quando já existe um dataset com o mesmo nome, sem diferenciar maiúsculas de minúsculas

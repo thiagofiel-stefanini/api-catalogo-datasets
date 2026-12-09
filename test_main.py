@@ -125,6 +125,21 @@ def test_remover_dataset_inexistente_retorna_404() -> None:
     assert resposta.status_code == 404
 
 
+def test_listar_datasets_filtra_por_camada() -> None:
+    """O filtro por camada não deve diferenciar maiúsculas de minúsculas."""
+    resposta_minuscula = cliente.get("/datasets?camada=ouro")
+    resposta_maiuscula = cliente.get("/datasets?camada=Ouro")
+
+    assert resposta_minuscula.status_code == 200
+    assert resposta_maiuscula.status_code == 200
+    assert resposta_maiuscula.json() == resposta_minuscula.json()
+
+    itens = resposta_minuscula.json()
+    assert len(itens) > 0
+    assert any(item["nome"] == "indicadores_financeiros" for item in itens)
+    assert all(item["camada"] == "ouro" for item in itens)
+
+
 def test_cadastrar_dataset_com_nome_duplicado_retorna_409(dataset_de_teste: dict) -> None:
     """POST /datasets com um nome já cadastrado deve responder 409 e não cadastrar nada."""
     corpo = {
