@@ -156,3 +156,17 @@ def test_cadastrar_dataset_com_nome_duplicado_em_maiusculas_retorna_409(
     }
     resposta = cliente.post("/datasets", json=corpo)
     assert resposta.status_code == 409
+
+
+def test_resumo_conta_datasets_por_camada_e_formato() -> None:
+    """Verifica o total de datasets e as contagens por camada e formato."""
+    resposta = cliente.get("/resumo")
+    assert resposta.status_code == 200
+
+    resumo = resposta.json()
+    resposta_datasets = cliente.get("/datasets")
+
+    assert resposta_datasets.status_code == 200
+    assert resumo["total"] == len(resposta_datasets.json())
+    assert sum(resumo["por_camada"].values()) == resumo["total"]
+    assert sum(resumo["por_formato"].values()) == resumo["total"]
