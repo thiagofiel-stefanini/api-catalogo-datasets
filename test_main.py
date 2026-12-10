@@ -8,10 +8,8 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(autouse=True)
 def resetar_datasets():
-    # Arrange: guarda uma cópia dos dados originais antes do teste
     copia_original = [d.model_copy() for d in main.datasets]
     yield
-    # Restaura a lista original depois que o teste terminar
     main.datasets.clear()
     main.datasets.extend(copia_original)
 
