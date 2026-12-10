@@ -91,12 +91,12 @@ Requisição `POST /datasets`:
 
 ```json
 {
-  "nome": "vendas_2026",
-  "descricao": "Vendas diárias por loja, usadas no dashboard de faturamento",
-  "fonte": "Oracle",
-  "formato": "csv",
-  "camada": "bronze",
-  "responsavel": "Time de Vendas"
+  "nome": "estoque_lojas",
+  "descricao": "Posição diária de estoque por loja e produto",
+  "fonte": "SAP",
+  "formato": "parquet",
+  "camada": "prata",
+  "responsavel": "Time de Supply Chain"
 }
 ```
 
@@ -104,15 +104,17 @@ Resposta (`201 Created`):
 
 ```json
 {
-  "id": 1,
-  "nome": "vendas_2026",
-  "descricao": "Vendas diárias por loja, usadas no dashboard de faturamento",
-  "fonte": "Oracle",
-  "formato": "csv",
-  "camada": "bronze",
-  "responsavel": "Time de Vendas"
+  "nome": "estoque_lojas",
+  "descricao": "Posição diária de estoque por loja e produto",
+  "fonte": "SAP",
+  "formato": "parquet",
+  "camada": "prata",
+  "responsavel": "Time de Supply Chain",
+  "id": 4
 }
 ```
+
+O `id` é gerado pelo servidor: os três datasets de exemplo usam os ids 1 a 3, então o primeiro cadastro recebe o 4. Cadastrar um nome que já existe (como `vendas_2026`, que está entre os exemplos) responde `409 Conflict`.
 
 ## Git Flow
 
