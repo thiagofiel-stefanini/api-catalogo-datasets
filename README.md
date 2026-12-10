@@ -46,10 +46,14 @@ O campo `camada` segue o conceito de arquitetura medalhão (Lakehouse): **bronze
 |---|---|---|---|---|
 | GET | `/health` | Verifica se a API está no ar | 200 | - |
 | GET | `/datasets` | Lista todos os datasets | 200 | - |
-| GET | `/datasets/{id}` | Busca um dataset pelo id | 200 | 404 |
-| POST | `/datasets` | Cadastra um novo dataset | 201 | 422 |
-| PUT | `/datasets/{id}` | Edita um dataset existente | 200 | 404 |
-| DELETE | `/datasets/{id}` | Remove um dataset | 204 | 404 |
+| GET | `/datasets?camada=ouro` | Lista só os datasets de uma camada, sem diferenciar maiúsculas de minúsculas | 200 | - |
+| GET | `/datasets/{id}` | Busca um dataset pelo id | 200 | 404, 422 |
+| POST | `/datasets` | Cadastra um novo dataset | 201 | 409, 422 |
+| PUT | `/datasets/{id}` | Edita um dataset existente | 200 | 404, 422 |
+| DELETE | `/datasets/{id}` | Remove um dataset | 204 | 404, 422 |
+| GET | `/resumo` | Mostra o total de datasets e a contagem por camada e por formato | 200 | - |
+
+Os erros seguem o padrão HTTP: `404` quando o id não existe, `409` quando o nome do dataset já está cadastrado e `422` quando os dados enviados são inválidos (campo faltando no corpo ou id que não é número).
 
 ## Como executar
 
