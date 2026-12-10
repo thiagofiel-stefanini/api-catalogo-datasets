@@ -1,11 +1,19 @@
+import main
+import pytest
+
 from uuid import uuid4
 
-import pytest
 from fastapi.testclient import TestClient
 
-from main import app
 
-cliente = TestClient(app)
+@pytest.fixture(autouse=True)
+def resetar_datasets():
+    copia_original = [d.model_copy() for d in main.datasets]
+    yield
+    main.datasets.clear()
+    main.datasets.extend(copia_original)
+
+cliente = TestClient(main.app)
 
 
 @pytest.fixture
@@ -123,6 +131,21 @@ def test_remover_dataset_inexistente_retorna_404() -> None:
     """DELETE /datasets/{id} com um id inexistente deve responder 404."""
     resposta = cliente.delete("/datasets/999")
     assert resposta.status_code == 404
+
+
+def test_listar_datasets_filtra_por_camada() -> None:
+    """O filtro por camada não deve diferenciar maiúsculas de minúsculas."""
+    resposta_minuscula = cliente.get("/datasets?camada=ouro")
+    resposta_maiuscula = cliente.get("/datasets?camada=Ouro")
+
+    assert resposta_minuscula.status_code == 200
+    assert resposta_maiuscula.status_code == 200
+    assert resposta_maiuscula.json() == resposta_minuscula.json()
+
+    itens = resposta_minuscula.json()
+    assert len(itens) > 0
+    assert any(item["nome"] == "indicadores_financeiros" for item in itens)
+    assert all(item["camada"] == "ouro" for item in itens)
 
 
 def test_cadastrar_dataset_com_nome_duplicado_retorna_409(dataset_de_teste: dict) -> None:

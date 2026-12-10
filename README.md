@@ -4,7 +4,7 @@ API REST simples para cadastrar e consultar os metadados dos datasets de uma equ
 
 ## Sobre
 
-Em empresas grandes, os dados ficam espalhados em bancos, arquivos e data lakes, e muitas vezes ninguém sabe o que existe, onde está e quem é o responsável por cada base. Um catálogo de dados resolve esse problema guardando os metadados de cada dataset, ou seja, informações sobre os dados: nome, descrição, fonte, formato, camada e responsável.
+Em empresas grandes, os dados ficam espalhados em bancos, arquivos e data lakes, e muitas vezes ninguém sabe o que existe, onde está e quem é o responsável por cada base. Um catálogo de dados organiza essas informações em um só lugar.
 
 Esta API é uma versão mínima desse catálogo, com as operações de cadastro, consulta, edição e remoção.
 
@@ -24,7 +24,7 @@ flowchart TD
     Resposta --> Cliente
 ```
 
-O cliente envia a requisição HTTP, que o Uvicorn recebe e passa para a rota correspondente do FastAPI. Rotas com corpo (`POST` e `PUT`) passam primeiro pela validação do Pydantic: se os dados forem inválidos, a API responde `422` direto, sem tocar na lista em memória; se forem válidos (ou se a rota não tem corpo, como `GET` e `DELETE`), a requisição chega até a lista em memória, que guarda os datasets, e a API devolve a resposta em JSON.
+O cliente envia a requisição HTTP, que o Uvicorn recebe e passa para a rota correspondente do FastAPI. Rotas com corpo (`POST` e `PUT`) passam primeiro pela validação do Pydantic: se os dados enviados forem válidos, o servidor atualiza ou consulta a lista em memória. A resposta é convertida automaticamente para JSON e enviada ao cliente.
 
 ## Modelo de dados
 
@@ -38,7 +38,7 @@ O cliente envia a requisição HTTP, que o Uvicorn recebe e passa para a rota co
 | camada | texto | cliente | "bronze", "prata" ou "ouro" |
 | responsavel | texto | cliente | "Time de Vendas" |
 
-O campo `camada` segue o conceito de arquitetura medalhão (Lakehouse): **bronze** são os dados crus, como chegaram da fonte; **prata**, os dados já limpos e padronizados; **ouro**, os dados prontos para o negócio, como relatórios e dashboards.
+O campo `camada` segue o conceito de arquitetura medalhão (Lakehouse): **bronze** são os dados crus, como chegaram da fonte; **prata**, os dados já limpos e padronizados; **ouro**, os dados prontos para consumo analítico.
 
 ## Endpoints
 
@@ -185,6 +185,10 @@ gitGraph
 O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcadas com tags), a `develop` integra as funcionalidades, cada `feature/*` nasce da `develop` e volta a ela por Pull Request, e correções urgentes saem de um `hotfix/*` direto da `master` e voltam para a `master` e para a `develop`.
 
 ## Changelog
+
+### Não lançado
+
+- Adiciona o filtro de datasets por camada: `GET /datasets?camada=ouro`
 
 ### 1.0.1
 
