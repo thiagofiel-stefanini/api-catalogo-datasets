@@ -1,8 +1,7 @@
-from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel
-
 from collections import Counter
 
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel
 
 
 class DatasetEntrada(BaseModel):
@@ -21,8 +20,10 @@ class DatasetSaida(DatasetEntrada):
 
     id: int
 
+
 class ResumoCatalogo(BaseModel):
     """Resumo da quantidade de datasets por camada e formato."""
+
     total: int
     por_camada: dict[str, int]
     por_formato: dict[str, int]

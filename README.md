@@ -46,10 +46,14 @@ O campo `camada` segue o conceito de arquitetura medalhão (Lakehouse): **bronze
 |---|---|---|---|---|
 | GET | `/health` | Verifica se a API está no ar | 200 | - |
 | GET | `/datasets` | Lista todos os datasets | 200 | - |
-| GET | `/datasets/{id}` | Busca um dataset pelo id | 200 | 404 |
-| POST | `/datasets` | Cadastra um novo dataset | 201 | 422 |
-| PUT | `/datasets/{id}` | Edita um dataset existente | 200 | 404 |
-| DELETE | `/datasets/{id}` | Remove um dataset | 204 | 404 |
+| GET | `/datasets?camada=ouro` | Lista só os datasets de uma camada, sem diferenciar maiúsculas de minúsculas | 200 | - |
+| GET | `/datasets/{id}` | Busca um dataset pelo id | 200 | 404, 422 |
+| POST | `/datasets` | Cadastra um novo dataset | 201 | 409, 422 |
+| PUT | `/datasets/{id}` | Edita um dataset existente | 200 | 404, 422 |
+| DELETE | `/datasets/{id}` | Remove um dataset | 204 | 404, 422 |
+| GET | `/resumo` | Mostra o total de datasets e a contagem por camada e por formato | 200 | - |
+
+Os erros seguem o padrão HTTP: `404` quando o id não existe, `409` quando o nome do dataset já está cadastrado e `422` quando os dados enviados são inválidos (campo faltando no corpo ou id que não é número).
 
 ## Como executar
 
@@ -85,18 +89,26 @@ Pré-requisitos: Python 3.11 ou mais novo e Git.
 
 5. Acesse a documentação interativa em http://127.0.0.1:8000/docs.
 
+6. Para rodar os testes automatizados, com o ambiente virtual ativo:
+
+   ```bash
+   python -m pytest -v
+   ```
+
+   Os testes usam o `TestClient` do FastAPI, que chama a API direto, sem precisar do servidor rodando.
+
 ## Exemplos
 
 Requisição `POST /datasets`:
 
 ```json
 {
-  "nome": "vendas_2026",
-  "descricao": "Vendas diárias por loja, usadas no dashboard de faturamento",
-  "fonte": "Oracle",
-  "formato": "csv",
-  "camada": "bronze",
-  "responsavel": "Time de Vendas"
+  "nome": "estoque_lojas",
+  "descricao": "Posição diária de estoque por loja e produto",
+  "fonte": "SAP",
+  "formato": "parquet",
+  "camada": "prata",
+  "responsavel": "Time de Supply Chain"
 }
 ```
 
@@ -104,15 +116,17 @@ Resposta (`201 Created`):
 
 ```json
 {
-  "id": 1,
-  "nome": "vendas_2026",
-  "descricao": "Vendas diárias por loja, usadas no dashboard de faturamento",
-  "fonte": "Oracle",
-  "formato": "csv",
-  "camada": "bronze",
-  "responsavel": "Time de Vendas"
+  "nome": "estoque_lojas",
+  "descricao": "Posição diária de estoque por loja e produto",
+  "fonte": "SAP",
+  "formato": "parquet",
+  "camada": "prata",
+  "responsavel": "Time de Supply Chain",
+  "id": 4
 }
 ```
+
+O `id` é gerado pelo servidor: os três datasets de exemplo usam os ids 1 a 3, então o primeiro cadastro recebe o 4. Cadastrar um nome que já existe (como `vendas_2026`, que está entre os exemplos) responde `409 Conflict`.
 
 ## Git Flow
 
@@ -163,6 +177,9 @@ gitGraph
     checkout develop
     merge "feature/documentacao"
 
+    branch "feature/filtro-camada"
+    commit id: "filtro por camada"
+
     checkout master
     merge develop tag: "v1.0.0"
 
@@ -173,16 +190,38 @@ gitGraph
     checkout develop
     merge "hotfix/nome-duplicado"
 
-    branch "feature/filtro-camada"
-    commit id: "filtro por camada"
+    branch "feature/resumo-catalogo"
+    commit id: "rota de resumo"
+
+    checkout "feature/filtro-camada"
+    merge develop id: "conflito resolvido no filtro"
+    branch "revisao-testes"
+    commit id: "testes unitários"
+    checkout "feature/filtro-camada"
+    commit id: "README restaurado"
     checkout develop
     merge "feature/filtro-camada"
+
+    checkout "feature/resumo-catalogo"
+    merge develop id: "conflito resolvido no resumo"
+    checkout develop
+    merge "feature/resumo-catalogo"
+
+    branch "feature/docs-final"
+    commit id: "documentação final"
+    checkout develop
+    merge "revisao-testes"
+    checkout "feature/docs-final"
+    merge develop id: "integra a develop"
+    commit id: "versão 1.1.0"
+    checkout develop
+    merge "feature/docs-final"
 
     checkout master
     merge develop tag: "v1.1.0"
 ```
 
-O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcadas com tags), a `develop` integra as funcionalidades, cada `feature/*` nasce da `develop` e volta a ela por Pull Request, e correções urgentes saem de um `hotfix/*` direto da `master` e voltam para a `master` e para a `develop`.
+O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcadas com tags), a `develop` integra as funcionalidades, cada `feature/*` nasce da `develop` e volta a ela por Pull Request, e correções urgentes saem de um `hotfix/*` direto da `master` e voltam para a `master` e para a `develop`. A branch `revisao-testes` foi criada pelo Gabriel num fork (uma cópia do repositório na conta dele) e entrou na `develop` por Pull Request, como as demais.
 
 ## Changelog
 
@@ -198,3 +237,15 @@ O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcada
 ### 1.0.0
 
 - Primeira versão: cadastro, consulta, edição e remoção de datasets, com testes automatizados e documentação no README
+
+## Colaboradores
+
+| Pessoa | Contribuição |
+|---|---|
+| [Thiago Fiel de Oliveira](https://github.com/thiagofiel-stefanini) | Autor do projeto: API, testes, documentação e revisão dos Pull Requests |
+| [Gabriel de Oliveira Silva](https://github.com/gabriel-oliveira-sil) | Filtro de datasets por camada (PR #12), testes unitários e isolamento dos testes (PR #14) |
+| [Marcos Vinicius Rantigueri Verissimo](https://github.com/mvverisimo) | Rota de resumo do catálogo (PR #13) |
+
+## Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
