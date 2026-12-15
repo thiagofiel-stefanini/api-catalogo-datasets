@@ -89,6 +89,14 @@ Pré-requisitos: Python 3.11 ou mais novo e Git.
 
 5. Acesse a documentação interativa em http://127.0.0.1:8000/docs.
 
+6. Para rodar os testes automatizados, com o ambiente virtual ativo:
+
+   ```bash
+   python -m pytest -v
+   ```
+
+   Os testes usam o `TestClient` do FastAPI, que chama a API direto, sem precisar do servidor rodando.
+
 ## Exemplos
 
 Requisição `POST /datasets`:
