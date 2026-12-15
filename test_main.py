@@ -220,3 +220,44 @@ def test_editar_dataset_mantendo_o_proprio_nome_retorna_200(dataset_de_teste: di
     resposta = cliente.put(f"/datasets/{dataset_de_teste['id']}", json=corpo)
     assert resposta.status_code == 200
     assert resposta.json()["descricao"] == "Descrição atualizada"
+
+
+@pytest.mark.parametrize("nome", ["", "   "])
+def test_cadastrar_dataset_com_nome_vazio_retorna_422(nome: str) -> None:
+    """POST /datasets com nome vazio ou só com espaços deve responder 422."""
+    corpo = {
+        "nome": nome,
+        "descricao": "Dataset sem nome",
+        "fonte": "Teste",
+        "formato": "csv",
+        "camada": "bronze",
+        "responsavel": "Suite de testes",
+    }
+    resposta = cliente.post("/datasets", json=corpo)
+    assert resposta.status_code == 422
+
+
+def test_editar_dataset_com_campo_vazio_retorna_422(dataset_de_teste: dict) -> None:
+    """PUT /datasets/{id} com um campo só com espaços deve responder 422 e não alterar nada."""
+    corpo = {**dataset_de_teste, "descricao": "   "}
+    corpo.pop("id")
+    resposta = cliente.put(f"/datasets/{dataset_de_teste['id']}", json=corpo)
+    assert resposta.status_code == 422
+
+    atual = cliente.get(f"/datasets/{dataset_de_teste['id']}").json()
+    assert atual["descricao"] == dataset_de_teste["descricao"]
+
+
+def test_cadastrar_dataset_remove_espacos_das_pontas() -> None:
+    """POST /datasets deve salvar os textos sem os espaços do começo e do fim."""
+    corpo = {
+        "nome": "  dataset_com_espacos  ",
+        "descricao": "Dataset com espaços nas pontas",
+        "fonte": "Teste",
+        "formato": "csv",
+        "camada": "bronze",
+        "responsavel": "Suite de testes",
+    }
+    resposta = cliente.post("/datasets", json=corpo)
+    assert resposta.status_code == 201
+    assert resposta.json()["nome"] == "dataset_com_espacos"
