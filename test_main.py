@@ -194,3 +194,29 @@ def test_resumo_conta_datasets_por_camada_e_formato() -> None:
     assert resumo["total"] == len(resposta_datasets.json())
     assert sum(resumo["por_camada"].values()) == resumo["total"]
     assert sum(resumo["por_formato"].values()) == resumo["total"]
+
+
+def test_editar_dataset_com_nome_de_outro_dataset_retorna_409(dataset_de_teste: dict) -> None:
+    """PUT /datasets/{id} com o nome de outro dataset deve responder 409 e não alterar nada."""
+    corpo = {
+        "nome": "VENDAS_2026",
+        "descricao": "Tentativa de usar o nome de outro dataset",
+        "fonte": "Teste",
+        "formato": "csv",
+        "camada": "bronze",
+        "responsavel": "Suite de testes",
+    }
+    resposta = cliente.put(f"/datasets/{dataset_de_teste['id']}", json=corpo)
+    assert resposta.status_code == 409
+
+    atual = cliente.get(f"/datasets/{dataset_de_teste['id']}").json()
+    assert atual["nome"] == dataset_de_teste["nome"]
+
+
+def test_editar_dataset_mantendo_o_proprio_nome_retorna_200(dataset_de_teste: dict) -> None:
+    """PUT /datasets/{id} mantendo o próprio nome deve continuar funcionando."""
+    corpo = {**dataset_de_teste, "descricao": "Descrição atualizada"}
+    corpo.pop("id")
+    resposta = cliente.put(f"/datasets/{dataset_de_teste['id']}", json=corpo)
+    assert resposta.status_code == 200
+    assert resposta.json()["descricao"] == "Descrição atualizada"
