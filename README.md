@@ -197,18 +197,3 @@ O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcada
 ### 1.0.0
 
 - Primeira versão: cadastro, consulta, edição e remoção de datasets, com testes automatizados e documentação no README
-
-
-## Code Review com IA — Relato das Sugestões
-
-### O que a ferramenta apontou
-* **Qualidade e Testes:** Apontou oportunidades de melhorar a cobertura de testes nos endpoints do catálogo de datasets (validação de status HTTP e estrutura das respostas) e padronização de lint/formatação.
-* **Tratamento de Erros e Tipagem:** Sugeriu reforçar validações de entrada e consistência nos retornos da API.
-* **Alterações Estruturais:** Sugeriu renomear rotas e alterar contratos já existentes nos endpoints.
-
-### O que foi aceito no PR
-* Inclusão e ajuste dos testes automatizados para garantir o comportamento esperado das rotas.
-* Padronização de código e pequenos ajustes de legibilidade sem quebrar a estrutura atual do projeto.
-
-### O que foi descartado
-* Alterações nos nomes das rotas e contratos da API foram descartadas para manter total compatibilidade com o código original e evitar quebrar integrações existentes.
