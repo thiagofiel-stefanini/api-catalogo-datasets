@@ -1,18 +1,22 @@
 from collections import Counter
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
+
+
+TextoObrigatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class DatasetEntrada(BaseModel):
     """Dados que o cliente envia para cadastrar ou editar um dataset."""
 
-    nome: str
-    descricao: str
-    fonte: str
-    formato: str
-    camada: str
-    responsavel: str
+    nome: TextoObrigatorio
+    descricao: TextoObrigatorio
+    fonte: TextoObrigatorio
+    formato: TextoObrigatorio
+    camada: TextoObrigatorio
+    responsavel: TextoObrigatorio
 
 
 class DatasetSaida(DatasetEntrada):
