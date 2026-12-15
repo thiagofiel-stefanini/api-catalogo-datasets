@@ -220,3 +220,7 @@ O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcada
 | [Thiago Fiel de Oliveira](https://github.com/thiagofiel-stefanini) | Autor do projeto: API, testes, documentação e revisão dos Pull Requests |
 | [Gabriel de Oliveira Silva](https://github.com/gabriel-oliveira-sil) | Filtro de datasets por camada (PR #12), testes unitários e isolamento dos testes (PR #14) |
 | [Marcos Vinicius Rantigueri Verissimo](https://github.com/mvverisimo) | Rota de resumo do catálogo (PR #13) |
+
+## Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
