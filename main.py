@@ -1,18 +1,22 @@
 from collections import Counter
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
+
+
+TextoObrigatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class DatasetEntrada(BaseModel):
     """Dados que o cliente envia para cadastrar ou editar um dataset."""
 
-    nome: str
-    descricao: str
-    fonte: str
-    formato: str
-    camada: str
-    responsavel: str
+    nome: TextoObrigatorio
+    descricao: TextoObrigatorio
+    fonte: TextoObrigatorio
+    formato: TextoObrigatorio
+    camada: TextoObrigatorio
+    responsavel: TextoObrigatorio
 
 
 class DatasetSaida(DatasetEntrada):
@@ -77,9 +81,15 @@ def localizar_indice_ou_404(dataset_id: int) -> int:
     )
 
 
-def nome_ja_cadastrado(nome: str) -> bool:
-    """Informa se já existe um dataset com esse nome, ignorando maiúsculas e minúsculas."""
-    return any(dataset.nome.casefold() == nome.casefold() for dataset in datasets)
+def nome_ja_cadastrado(nome: str, ignorar_id: int | None = None) -> bool:
+    """Informa se outro dataset já usa esse nome, ignorando maiúsculas e minúsculas.
+
+    O ignorar_id permite que um dataset mantenha o próprio nome durante uma edição.
+    """
+    return any(
+        dataset.nome.casefold() == nome.casefold() and dataset.id != ignorar_id
+        for dataset in datasets
+    )
 
 
 app = FastAPI(
@@ -129,8 +139,13 @@ def cadastrar_dataset(dataset: DatasetEntrada) -> DatasetSaida:
 
 @app.put("/datasets/{dataset_id}")
 def editar_dataset(dataset_id: int, dataset: DatasetEntrada) -> DatasetSaida:
-    """Edita um dataset existente, substituindo todos os seus campos."""
+    """Edita um dataset existente, substituindo todos os seus campos. Recusa nomes já usados por outro dataset com 409."""
     indice = localizar_indice_ou_404(dataset_id)
+    if nome_ja_cadastrado(dataset.nome, ignorar_id=dataset_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Já existe um dataset com esse nome",
+        )
     dataset_atualizado = DatasetSaida(id=dataset_id, **dataset.model_dump())
     datasets[indice] = dataset_atualizado
     return dataset_atualizado
