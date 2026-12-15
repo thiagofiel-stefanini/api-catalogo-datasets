@@ -1,9 +1,9 @@
-import main
-import pytest
-
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
+
+import main
 
 
 @pytest.fixture(autouse=True)
@@ -12,6 +12,7 @@ def resetar_datasets():
     yield
     main.datasets.clear()
     main.datasets.extend(copia_original)
+
 
 cliente = TestClient(main.app)
 
