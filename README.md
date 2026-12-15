@@ -177,6 +177,9 @@ gitGraph
     checkout develop
     merge "feature/documentacao"
 
+    branch "feature/filtro-camada"
+    commit id: "filtro por camada"
+
     checkout master
     merge develop tag: "v1.0.0"
 
@@ -187,16 +190,38 @@ gitGraph
     checkout develop
     merge "hotfix/nome-duplicado"
 
-    branch "feature/filtro-camada"
-    commit id: "filtro por camada"
+    branch "feature/resumo-catalogo"
+    commit id: "rota de resumo"
+
+    checkout "feature/filtro-camada"
+    merge develop id: "conflito resolvido no filtro"
+    branch "revisao-testes"
+    commit id: "testes unitários"
+    checkout "feature/filtro-camada"
+    commit id: "README restaurado"
     checkout develop
     merge "feature/filtro-camada"
+
+    checkout "feature/resumo-catalogo"
+    merge develop id: "conflito resolvido no resumo"
+    checkout develop
+    merge "feature/resumo-catalogo"
+
+    branch "feature/docs-final"
+    commit id: "documentação final"
+    checkout develop
+    merge "revisao-testes"
+    checkout "feature/docs-final"
+    merge develop id: "integra a develop"
+    commit id: "versão 1.1.0"
+    checkout develop
+    merge "feature/docs-final"
 
     checkout master
     merge develop tag: "v1.1.0"
 ```
 
-O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcadas com tags), a `develop` integra as funcionalidades, cada `feature/*` nasce da `develop` e volta a ela por Pull Request, e correções urgentes saem de um `hotfix/*` direto da `master` e voltam para a `master` e para a `develop`.
+O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcadas com tags), a `develop` integra as funcionalidades, cada `feature/*` nasce da `develop` e volta a ela por Pull Request, e correções urgentes saem de um `hotfix/*` direto da `master` e voltam para a `master` e para a `develop`. A branch `revisao-testes` foi criada pelo Gabriel num fork (uma cópia do repositório na conta dele) e entrou na `develop` por Pull Request, como as demais.
 
 ## Changelog
 
