@@ -1,11 +1,19 @@
+import main
+import pytest
+
 from uuid import uuid4
 
-import pytest
 from fastapi.testclient import TestClient
 
-from main import app
 
-cliente = TestClient(app)
+@pytest.fixture(autouse=True)
+def resetar_datasets():
+    copia_original = [d.model_copy() for d in main.datasets]
+    yield
+    main.datasets.clear()
+    main.datasets.extend(copia_original)
+
+cliente = TestClient(main.app)
 
 
 @pytest.fixture
