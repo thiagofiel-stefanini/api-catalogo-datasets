@@ -212,3 +212,11 @@ O projeto segue o Git Flow: a `master` guarda só as versões estáveis (marcada
 ### 1.0.0
 
 - Primeira versão: cadastro, consulta, edição e remoção de datasets, com testes automatizados e documentação no README
+
+## Colaboradores
+
+| Pessoa | Contribuição |
+|---|---|
+| [Thiago Fiel de Oliveira](https://github.com/thiagofiel-stefanini) | Autor do projeto: API, testes, documentação e revisão dos Pull Requests |
+| [Gabriel de Oliveira Silva](https://github.com/gabriel-oliveira-sil) | Filtro de datasets por camada (PR #12), testes unitários e isolamento dos testes (PR #14) |
+| [Marcos Vinicius Rantigueri Verissimo](https://github.com/mvverisimo) | Rota de resumo do catálogo (PR #13) |
